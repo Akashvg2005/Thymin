@@ -3,7 +3,7 @@
 **Physical and mental strength, built together.**
 
 - **Live Deployment:** https://thymin-app.web.app
-- **Repository:** https://github.com/Akashvg2005/MindMotion
+- **Repository:** https://github.com/Akashvg2005/Thymin
 - **Platform:** Mobile-first installable Progressive Web App (PWA)
 
 ---
