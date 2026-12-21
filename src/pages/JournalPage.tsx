@@ -112,7 +112,7 @@ export function JournalPage() {
 
       <form
         onSubmit={handleSave}
-        className="space-y-4 rounded-3xl border border-line bg-surface p-6"
+        className="glass-card space-y-4 rounded-3xl p-6"
       >
         {promptUsed && (
           <div className="rounded-2xl bg-soft px-4 py-2.5 text-sm text-ink">
@@ -213,7 +213,7 @@ export function JournalPage() {
             {filtered.map((entry) => (
               <li
                 key={entry.id}
-                className="rounded-2xl border border-line bg-surface p-5"
+                className="glass-card rounded-2xl p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>

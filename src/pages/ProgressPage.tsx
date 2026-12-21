@@ -64,7 +64,7 @@ export function ProgressPage() {
       </div>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-line bg-surface p-5">
+        <div className="glass-card rounded-2xl p-5">
           <div className="flex items-center gap-2 text-xs font-medium text-muted">
             <Activity className="h-4 w-4 text-accent-text" aria-hidden="true" />
             Body time
@@ -74,7 +74,7 @@ export function ProgressPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5">
+        <div className="glass-card rounded-2xl p-5">
           <div className="flex items-center gap-2 text-xs font-medium text-muted">
             <Sparkles className="h-4 w-4 text-accent-text" aria-hidden="true" />
             Mind time
@@ -84,7 +84,7 @@ export function ProgressPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5">
+        <div className="glass-card rounded-2xl p-5">
           <div className="flex items-center gap-2 text-xs font-medium text-muted">
             <Feather className="h-4 w-4 text-accent-text" aria-hidden="true" />
             Rest days honored
@@ -94,7 +94,7 @@ export function ProgressPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-surface p-5">
+        <div className="glass-card rounded-2xl p-5">
           <div className="flex items-center gap-2 text-xs font-medium text-muted">
             <Heart className="h-4 w-4 text-accent-text" aria-hidden="true" />
             Avg. satisfaction
@@ -105,7 +105,7 @@ export function ProgressPage() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+      <section className="glass-card rounded-3xl p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-medium text-ink">
@@ -207,7 +207,7 @@ export function ProgressPage() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-line bg-surface p-6">
+      <section className="glass-card rounded-3xl p-6">
         <h2 className="font-display text-xl font-medium text-ink">
           Recent sessions
         </h2>

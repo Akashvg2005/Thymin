@@ -15,7 +15,9 @@ import {
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { GoogleIcon } from '../components/GoogleIcon';
+import { LiquidBackdrop } from '../components/LiquidBackdrop';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
+import { UiStyleSwitcher } from '../components/UiStyleSwitcher';
 import { CrisisBanner } from '../components/CrisisBanner';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -48,7 +50,7 @@ export function AuthPage() {
     pendingRegisterPrompt,
     clearPendingRegisterPrompt,
   } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, uiStyle, setUiStyle } = useTheme();
   const [mode, setMode] = useState<'signup' | 'login'>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -167,29 +169,21 @@ export function AuthPage() {
   }
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-bg text-ink">
-      {/* Ambient theme-adaptive orbs */}
-      <div
-        aria-hidden="true"
-        className="animate-float-slow pointer-events-none absolute -left-24 -top-20 h-72 w-72 rounded-full blur-3xl sm:h-96 sm:w-96"
-        style={{ background: 'var(--glow-a)' }}
-      />
-      <div
-        aria-hidden="true"
-        className="animate-float-slower pointer-events-none absolute -bottom-24 -right-20 h-80 w-80 rounded-full blur-3xl sm:h-[26rem] sm:w-[26rem]"
-        style={{ background: 'var(--glow-b)' }}
-      />
+    <div className="relative isolate min-h-dvh overflow-hidden bg-bg text-ink">
+      {uiStyle === 'liquid' && <LiquidBackdrop />}
 
-      <header className="pt-safe px-safe relative z-10 mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6 sm:py-5">
-        <Logo size={30} />
-        <button
-          type="button"
-          onClick={() => setCrisisOpen(true)}
-          className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-support-bg/95 px-3.5 py-2 text-sm font-semibold text-support backdrop-blur-sm hover:opacity-90"
-        >
-          <HeartHandshake className="h-4 w-4" aria-hidden={true} />
-          <span>Support</span>
-        </button>
+      <header className="glass-header pt-safe px-safe relative z-10">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4">
+          <Logo size={30} />
+          <button
+            type="button"
+            onClick={() => setCrisisOpen(true)}
+            className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-support-bg/95 px-3.5 py-2 text-sm font-semibold text-support backdrop-blur-sm hover:opacity-90"
+          >
+            <HeartHandshake className="h-4 w-4" aria-hidden={true} />
+            <span>Support</span>
+          </button>
+        </div>
       </header>
 
       <main className="px-safe pb-safe relative z-10 mx-auto grid max-w-5xl items-center gap-7 px-4 pb-10 pt-2 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pb-16 lg:pt-8">
@@ -214,7 +208,7 @@ export function AuthPage() {
               return (
                 <div
                   key={pill.label}
-                  className="flex shrink-0 items-center gap-2 rounded-2xl border border-line/80 bg-surface/85 px-3.5 py-2.5 backdrop-blur-xs sm:flex-col sm:items-start sm:p-4"
+                  className="glass-card flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2.5 sm:flex-col sm:items-start sm:p-4"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-soft text-accent-text">
                     <Icon className="h-4 w-4" aria-hidden={true} />
@@ -227,17 +221,11 @@ export function AuthPage() {
             })}
           </div>
 
-          <div className="mt-6 hidden lg:block">
-            <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
-              Choose your atmosphere
-            </p>
-            <ThemeSwitcher value={theme} onChange={setTheme} compact />
-          </div>
         </section>
 
         {/* Interactive Login / Register card */}
         <section className="animate-enter-delay-1 lg:col-span-6 lg:pl-4">
-          <div className="glass-dock relative overflow-hidden rounded-[2rem] p-5 sm:p-8">
+          <div className="glass-card relative overflow-hidden rounded-[2rem] p-5 sm:p-8">
             {/* Sliding pill mode toggle */}
             <div
               role="tablist"
@@ -430,7 +418,7 @@ export function AuthPage() {
                 <button
                   type="submit"
                   disabled={submitting || googleSubmitting}
-                  className="tap-press group flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-on-accent shadow-sm hover:opacity-95 disabled:opacity-65"
+                  className="sheen tap-press group flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-on-accent shadow-sm hover:opacity-95 disabled:opacity-65"
                 >
                   {submitting ? (
                     <>
@@ -483,14 +471,25 @@ export function AuthPage() {
               </span>
             </div>
           </div>
+        </section>
 
-          {/* Compact mobile theme switcher directly under the auth card */}
-          <div className="mt-5 lg:hidden">
-            <p className="mb-2 text-center text-[11px] font-semibold uppercase tracking-wide text-muted">
-              Try a theme
-            </p>
-            <div className="flex justify-center">
+        {/* Single responsive Appearance bar (Color theme + Liquid Glass / Classic UI) */}
+        <section
+          aria-label="Appearance preferences"
+          className="glass-card animate-enter-delay-2 rounded-3xl p-4 sm:p-5 lg:col-span-12"
+        >
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-center">
+            <div>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Color theme
+              </p>
               <ThemeSwitcher value={theme} onChange={setTheme} compact />
+            </div>
+            <div>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                Interface style
+              </p>
+              <UiStyleSwitcher value={uiStyle} onChange={setUiStyle} />
             </div>
           </div>
         </section>

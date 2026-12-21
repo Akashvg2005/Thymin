@@ -102,7 +102,7 @@ export function CheckInPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-7 rounded-3xl border border-line bg-surface p-6 sm:p-8"
+        className="glass-card space-y-7 rounded-3xl p-6 sm:p-8"
       >
         <RatingScale
           id="mood-scale"

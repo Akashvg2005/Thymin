@@ -226,7 +226,7 @@ export function SettingsPage() {
 
       <form
         onSubmit={handleSaveProfile}
-        className="space-y-4 rounded-3xl border border-line bg-surface p-6"
+        className="glass-card space-y-4 rounded-3xl p-6"
       >
         <h2 className="font-display text-xl font-medium text-ink">Profile</h2>
 
@@ -439,7 +439,7 @@ export function SettingsPage() {
         </div>
       </form>
 
-      <section className="space-y-3 rounded-3xl border border-line bg-surface p-6">
+      <section className="glass-card space-y-3 rounded-3xl p-6">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-accent-text" aria-hidden="true" />
           <h2 className="font-display text-xl font-medium text-ink">
@@ -492,7 +492,7 @@ export function SettingsPage() {
         ))}
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+      <section className="glass-card space-y-4 rounded-3xl p-6">
         <h2 className="font-display text-xl font-medium text-ink">
           Linked accounts
         </h2>
@@ -550,7 +550,7 @@ export function SettingsPage() {
         )}
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+      <section className="glass-card space-y-4 rounded-3xl p-6">
         <h2 className="font-display text-xl font-medium text-ink">
           Safety &amp; resources
         </h2>
@@ -562,7 +562,7 @@ export function SettingsPage() {
         </Link>
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+      <section className="glass-card space-y-4 rounded-3xl p-6">
         <h2 className="font-display text-xl font-medium text-ink">
           Your data &amp; account
         </h2>

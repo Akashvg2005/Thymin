@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import { Logo } from '../components/Logo';
+import { LiquidBackdrop } from '../components/LiquidBackdrop';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
+import { UiStyleSwitcher } from '../components/UiStyleSwitcher';
 import { COUNTRIES } from '../data/helplines';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
+import { useTheme } from '../contexts/ThemeContext';
 import type {
   ActivityLevel,
   Equipment,
@@ -57,7 +60,9 @@ function toggleItem<T>(list: T[], item: T): T[] {
 
 export function OnboardingPage() {
   const { user } = useAuth();
-  const { profile, saveProfile, updateThemeAndPersist } = useData();
+  const { profile, saveProfile, updateThemeAndPersist, updateUiStyleAndPersist } =
+    useData();
+  const { uiStyle } = useTheme();
   const navigate = useNavigate();
 
   const [step, setStep] = useState(0);
@@ -154,8 +159,9 @@ export function OnboardingPage() {
   }
 
   return (
-    <div className="pt-safe pb-safe px-safe min-h-dvh bg-bg px-4 py-6 text-ink sm:px-6 sm:py-8">
-      <div className="mx-auto max-w-2xl">
+    <div className="relative isolate pt-safe pb-safe px-safe min-h-dvh bg-bg px-4 py-6 text-ink sm:px-6 sm:py-8">
+      {uiStyle === 'liquid' && <LiquidBackdrop />}
+      <div className="relative z-10 mx-auto max-w-2xl">
         <div className="flex items-center justify-between">
           <Logo size={28} />
           <span className="text-xs font-medium text-muted">
@@ -172,7 +178,7 @@ export function OnboardingPage() {
 
         <div
           key={step}
-          className="animate-enter mt-6 rounded-3xl border border-line bg-surface p-5 sm:mt-8 sm:p-9"
+          className="glass-card animate-enter mt-6 rounded-3xl p-5 sm:mt-8 sm:p-9"
         >
           {step === 0 && (
             <div>
@@ -183,14 +189,25 @@ export function OnboardingPage() {
                 This short setup takes about two minutes. Every step is skippable
                 except your first name—and you can change anything later in Settings.
               </p>
-              <div className="mt-6">
-                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
-                  Pick a theme that feels easy on your eyes
-                </p>
-                <ThemeSwitcher
-                  value={profile?.theme ?? 'calm'}
-                  onChange={(t) => void updateThemeAndPersist(t)}
-                />
+              <div className="mt-6 space-y-5">
+                <div>
+                  <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                    Pick a theme that feels easy on your eyes
+                  </p>
+                  <ThemeSwitcher
+                    value={profile?.theme ?? 'calm'}
+                    onChange={(t) => void updateThemeAndPersist(t)}
+                  />
+                </div>
+                <div>
+                  <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                    Pick your interface style
+                  </p>
+                  <UiStyleSwitcher
+                    value={profile?.uiStyle ?? uiStyle}
+                    onChange={(s) => void updateUiStyleAndPersist(s)}
+                  />
+                </div>
               </div>
             </div>
           )}

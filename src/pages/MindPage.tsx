@@ -128,7 +128,7 @@ export function MindPage() {
 
       {tab === 'prompts' && (
         <div className="space-y-4">
-          <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+          <div className="glass-card rounded-3xl p-6 sm:p-8">
             <span className="rounded-full bg-soft px-3 py-1 text-xs font-semibold text-accent-text">
               Today’s prompt · {dailyPrompt.category}
             </span>
@@ -151,7 +151,7 @@ export function MindPage() {
               (prompt) => (
                 <div
                   key={prompt.id}
-                  className="flex flex-col justify-between rounded-2xl border border-line bg-surface p-5"
+                  className="glass-card flex flex-col justify-between rounded-2xl p-5"
                 >
                   <div>
                     <span className="text-xs font-semibold text-muted">

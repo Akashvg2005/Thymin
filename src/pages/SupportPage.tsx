@@ -18,7 +18,7 @@ export function SupportPage() {
         </p>
       </div>
 
-      <section className="rounded-3xl border border-line bg-surface p-6">
+      <section className="glass-card rounded-3xl p-6">
         <div className="flex items-center gap-2.5">
           <HeartHandshake className="h-5 w-5 text-support" aria-hidden="true" />
           <h2 className="font-display text-2xl font-medium text-ink">
@@ -57,7 +57,7 @@ export function SupportPage() {
         </ul>
       </section>
 
-      <section className="space-y-3 rounded-3xl border border-line bg-surface p-6 text-sm text-muted">
+      <section className="glass-card space-y-3 rounded-3xl p-6 text-sm text-muted">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-accent-text" aria-hidden="true" />
           <h2 className="font-display text-xl font-medium text-ink">

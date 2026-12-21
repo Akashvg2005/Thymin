@@ -57,6 +57,8 @@ function formatAuthError(err: unknown): string {
     case 'auth/wrong-password':
     case 'auth/user-not-found':
       return 'Email or password did not match.';
+    case 'auth/internal-error':
+      return 'Browser privacy settings or Google sign-in iframe failed to load. Allow popups/cookies for thymin-app.web.app or try Email & Password.';
     case 'auth/too-many-requests':
       return 'Too many attempts. Please pause for a moment and try again.';
     case 'auth/network-request-failed':
@@ -107,6 +109,7 @@ export interface PendingRegisterPrompt {
 }
 
 const GOOGLE_INTENT_KEY = 'thymin_google_intent';
+const GOOGLE_REDIRECT_TRIED_KEY = 'thymin_google_redirect_tried';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -225,10 +228,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
           return;
         }
+        try {
+          sessionStorage.removeItem(GOOGLE_REDIRECT_TRIED_KEY);
+        } catch {
+          // Ignore storage restrictions
+        }
         setUser(mapFirebaseUser(res.user));
       })
-      .catch(() => {
-        // Handled cleanly via onAuthStateChanged / user-initiated retry
+      .catch((err) => {
+        setPendingRegisterPrompt({
+          email: '',
+          message: formatAuthError(err),
+        });
       })
       .finally(() => {
         if (redirectIntent === 'login') {
@@ -371,10 +382,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         err && typeof err === 'object' && 'code' in err
           ? String((err as { code: unknown }).code)
           : '';
-      // Mobile browsers sometimes block popups — fall back gracefully to redirect
-      if (code === 'auth/popup-blocked') {
+      // Mobile / partitioned browsers may block popups or cross-origin iframes (auth/internal-error).
+      // Fall back once to full-page redirect when safe to do so.
+      const alreadyTriedRedirect = (() => {
+        try {
+          return sessionStorage.getItem(GOOGLE_REDIRECT_TRIED_KEY) === '1';
+        } catch {
+          return false;
+        }
+      })();
+      if (
+        code === 'auth/popup-blocked' ||
+        (code === 'auth/internal-error' && !alreadyTriedRedirect)
+      ) {
         try {
           sessionStorage.setItem(GOOGLE_INTENT_KEY, intent);
+          sessionStorage.setItem(GOOGLE_REDIRECT_TRIED_KEY, '1');
         } catch {
           // Ignore storage restrictions
         }
