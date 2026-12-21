@@ -57,13 +57,26 @@ export function MindPage() {
       <div
         role="tablist"
         aria-label="Mind practice tools"
-        className="inline-flex flex-wrap gap-2 rounded-2xl border border-line bg-surface p-1.5"
+        className="relative grid grid-cols-3 rounded-2xl border border-line bg-surface p-1.5 sm:inline-grid sm:w-auto"
       >
+        <div
+          aria-hidden="true"
+          className="spring-slide pointer-events-none absolute inset-y-1.5 left-1.5 right-1.5"
+        >
+          <div
+            className="spring-slide h-full w-1/3 rounded-xl bg-accent shadow-xs"
+            style={{
+              transform: `translateX(${
+                tab === 'breathing' ? 0 : tab === 'timer' ? 100 : 200
+              }%)`,
+            }}
+          />
+        </div>
         {(
           [
             { id: 'breathing', label: 'Breathing', icon: Wind },
-            { id: 'timer', label: 'Mindfulness timer', icon: Timer },
-            { id: 'prompts', label: 'Reflection prompts', icon: Feather },
+            { id: 'timer', label: 'Timer', icon: Timer },
+            { id: 'prompts', label: 'Prompts', icon: Feather },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -78,14 +91,12 @@ export function MindPage() {
                 setTab(item.id);
                 setLoggedMsg('');
               }}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                active
-                  ? 'bg-accent text-on-accent'
-                  : 'text-muted hover:bg-soft hover:text-ink'
+              className={`tap-press relative z-10 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors sm:px-5 sm:text-sm ${
+                active ? 'text-on-accent' : 'text-muted hover:text-ink'
               }`}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              {item.label}
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{item.label}</span>
             </button>
           );
         })}

@@ -166,7 +166,10 @@ export function OnboardingPage() {
           />
         </div>
 
-        <div className="mt-8 rounded-3xl border border-line bg-surface p-6 sm:p-9">
+        <div
+          key={step}
+          className="animate-enter mt-6 rounded-3xl border border-line bg-surface p-5 sm:mt-8 sm:p-9"
+        >
           {step === 0 && (
             <div>
               <h1 className="font-display text-3xl font-medium text-ink sm:text-4xl">

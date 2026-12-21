@@ -128,10 +128,10 @@ export function HomePage() {
             session of body movement, mind practice, or both—never pushing you
             through distress.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <Link
               to="/check-in"
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90"
+              className="tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90 sm:w-auto"
             >
               Start daily check-in
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function HomePage() {
               type="button"
               onClick={handleRestDay}
               disabled={restLogged}
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-bg px-5 py-3 text-sm font-medium text-ink hover:bg-soft disabled:opacity-70"
+              className="tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-bg px-5 py-3 text-sm font-medium text-ink hover:bg-soft disabled:opacity-70 sm:w-auto"
             >
               <Feather className="h-4 w-4 text-accent-text" aria-hidden="true" />
               {restLogged ? 'Rest day counted' : 'Take a rest day'}
@@ -290,11 +290,11 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <button
                 type="button"
                 onClick={() => navigate('/session')}
-                className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90"
+                className="tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90 sm:w-auto"
               >
                 {activePlan.plan.safetyFlag === 'crisis'
                   ? 'Open gentle breathing'
@@ -305,7 +305,7 @@ export function HomePage() {
                 type="button"
                 onClick={handleRestDay}
                 disabled={restLogged || todaySessions.some((s) => s.isRestDay)}
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-bg px-5 py-3 text-sm font-medium text-ink hover:bg-soft disabled:opacity-70"
+                className="tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-bg px-5 py-3 text-sm font-medium text-ink hover:bg-soft disabled:opacity-70 sm:w-auto"
               >
                 <Feather className="h-4 w-4 text-accent-text" aria-hidden="true" />
                 {restLogged || todaySessions.some((s) => s.isRestDay)
@@ -345,30 +345,34 @@ export function HomePage() {
         </section>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="animate-enter-delay-1 grid grid-cols-2 gap-3 sm:gap-4">
         <Link
           to="/mind"
-          className="group rounded-3xl border border-line bg-surface p-5 transition hover:border-accent/60"
+          className="tap-press group rounded-3xl border border-line bg-surface p-4 transition hover:border-accent/60 sm:p-5"
         >
-          <Sparkles className="h-5 w-5 text-accent-text" aria-hidden="true" />
-          <h3 className="mt-3 font-display text-xl font-medium text-ink">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-soft text-accent-text">
+            <Sparkles className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <h3 className="mt-3 font-display text-lg font-medium text-ink sm:text-xl">
             Mind practices
           </h3>
-          <p className="mt-1 text-sm text-muted">
-            Guided breathing, quiet mindfulness timer, and daily reflection prompts.
+          <p className="mt-1 text-xs text-muted sm:text-sm">
+            Breathing, timer &amp; reflection prompts.
           </p>
         </Link>
 
         <Link
           to="/journal"
-          className="group rounded-3xl border border-line bg-surface p-5 transition hover:border-accent/60"
+          className="tap-press group rounded-3xl border border-line bg-surface p-4 transition hover:border-accent/60 sm:p-5"
         >
-          <BookOpen className="h-5 w-5 text-accent-text" aria-hidden="true" />
-          <h3 className="mt-3 font-display text-xl font-medium text-ink">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-soft text-accent-text">
+            <BookOpen className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <h3 className="mt-3 font-display text-lg font-medium text-ink sm:text-xl">
             Private journal
           </h3>
-          <p className="mt-1 text-sm text-muted">
-            A calm space for thoughts. Never shared with the AI coach unless you opt in.
+          <p className="mt-1 text-xs text-muted sm:text-sm">
+            Private notes, off by default for AI.
           </p>
         </Link>
       </section>
