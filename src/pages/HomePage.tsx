@@ -133,7 +133,7 @@ export function HomePage() {
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <Link
               to="/check-in"
-              className="sheen tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90 sm:w-auto"
+              className="btn-primary sheen inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent sm:w-auto"
             >
               Start daily check-in
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -142,7 +142,7 @@ export function HomePage() {
               type="button"
               onClick={handleRestDay}
               disabled={restLogged}
-              className="tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-bg px-5 py-3 text-sm font-medium text-ink hover:bg-soft disabled:opacity-70 sm:w-auto"
+              className="btn-glass inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium text-ink disabled:opacity-70 sm:w-auto"
             >
               <Feather className="h-4 w-4 text-accent-text" aria-hidden="true" />
               {restLogged ? 'Rest day counted' : 'Take a rest day'}
@@ -296,7 +296,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate('/session')}
-                className="sheen tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90 sm:w-auto"
+                className="btn-primary sheen inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent sm:w-auto"
               >
                 {activePlan.plan.safetyFlag === 'crisis'
                   ? 'Open gentle breathing'
@@ -307,7 +307,7 @@ export function HomePage() {
                 type="button"
                 onClick={handleRestDay}
                 disabled={restLogged || todaySessions.some((s) => s.isRestDay)}
-                className="tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-bg px-5 py-3 text-sm font-medium text-ink hover:bg-soft disabled:opacity-70 sm:w-auto"
+                className="btn-glass inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium text-ink disabled:opacity-70 sm:w-auto"
               >
                 <Feather className="h-4 w-4 text-accent-text" aria-hidden="true" />
                 {restLogged || todaySessions.some((s) => s.isRestDay)

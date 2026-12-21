@@ -36,7 +36,7 @@ export function Layout() {
 
   return (
     <div className="relative isolate min-h-dvh bg-bg text-ink">
-      {uiStyle === 'liquid' && <LiquidBackdrop />}
+      {uiStyle === 'liquid' && <LiquidBackdrop routePath={pathname} />}
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -51,40 +51,22 @@ export function Layout() {
             <Logo size={30} />
           </NavLink>
 
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-1 md:flex"
-          >
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `tap-press inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition ${
-                      isActive
-                        ? 'bg-soft text-ink shadow-xs'
-                        : 'text-muted hover:bg-soft/60 hover:text-ink'
-                    }`
-                  }
-                >
-                  <Icon className="h-4 w-4" aria-hidden={true} />
-                  {item.label}
-                </NavLink>
-              );
-            })}
-          </nav>
-
-          <button
-            type="button"
-            onClick={openCrisis}
-            className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-support-bg px-3.5 py-2 text-sm font-semibold text-support hover:opacity-90"
-          >
-            <HeartHandshake className="h-4 w-4" aria-hidden={true} />
-            <span>Support</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <NavLink
+              to="/support"
+              className="btn-glass hidden min-h-10 items-center rounded-full px-3.5 text-xs font-semibold text-muted hover:text-ink sm:inline-flex"
+            >
+              Safety &amp; Privacy
+            </NavLink>
+            <button
+              type="button"
+              onClick={openCrisis}
+              className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-support-bg px-3.5 py-2 text-sm font-semibold text-support hover:opacity-90"
+            >
+              <HeartHandshake className="h-4 w-4" aria-hidden={true} />
+              <span>Support</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -96,21 +78,6 @@ export function Layout() {
           <Outlet />
         </div>
       </main>
-
-      <footer className="relative z-10 hidden border-t border-line/70 py-6 md:block">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 text-xs text-muted">
-          <span>
-            Thymin builds physical &amp; mental strength together. It does
-            not diagnose, treat, or replace professional care.
-          </span>
-          <NavLink
-            to="/support"
-            className="font-medium text-accent-text hover:underline"
-          >
-            Safety, Privacy &amp; Crisis Resources
-          </NavLink>
-        </div>
-      </footer>
 
       <BottomNav items={NAV_ITEMS} />
 

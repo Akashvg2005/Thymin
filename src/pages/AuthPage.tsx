@@ -418,7 +418,7 @@ export function AuthPage() {
                 <button
                   type="submit"
                   disabled={submitting || googleSubmitting}
-                  className="sheen tap-press group flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-on-accent shadow-sm hover:opacity-95 disabled:opacity-65"
+                  className="btn-primary sheen group flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-on-accent disabled:opacity-65"
                 >
                   {submitting ? (
                     <>
@@ -451,7 +451,7 @@ export function AuthPage() {
                 type="button"
                 disabled={submitting || googleSubmitting}
                 onClick={() => void handleGoogleAuth()}
-                className="tap-press flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink shadow-xs hover:bg-soft disabled:opacity-65"
+                className="btn-glass flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full px-5 py-3 text-sm font-semibold text-ink disabled:opacity-65"
               >
                 {googleSubmitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

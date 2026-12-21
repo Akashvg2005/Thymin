@@ -20,15 +20,14 @@ function getActiveIndex(pathname: string, items: BottomNavItem[]): number {
   if (exact >= 0) return exact;
   const prefix = items.findIndex((i) => !i.end && pathname.startsWith(i.to));
   if (prefix >= 0) return prefix;
-  // Sub-routes like /check-in and /session belong under Today
   return 0;
 }
 
 /**
- * Floating mobile bottom navigation bar with:
- * - Spring-animated sliding active pill
- * - Radial touch ripple on tap
- * - Active icon bounce/lift + subtle haptic feedback
+ * Transparent liquid-glass blur bottom navigation bar across mobile & desktop:
+ * - Translucent frosted backdrop blur letting the dynamic background shine through
+ * - Spring-animated sliding liquid pill indicator
+ * - Radial touch ripples on tap + icon pop + subtle haptics
  * - Safe-area inset positioning above phone gesture bars
  */
 export function BottomNav({ items }: { items: BottomNavItem[] }) {
@@ -57,20 +56,20 @@ export function BottomNav({ items }: { items: BottomNavItem[] }) {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 md:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
     >
       <nav
-        aria-label="Mobile navigation"
-        className="glass-dock pointer-events-auto relative mx-auto max-w-md overflow-hidden rounded-[1.75rem] p-1.5"
+        aria-label="Primary navigation"
+        className="glass-nav pointer-events-auto relative mx-auto max-w-md overflow-hidden rounded-[2rem] p-1.5 sm:max-w-lg"
       >
-        {/* Sliding spring active pill */}
+        {/* Sliding spring liquid-glass pill */}
         <div
           aria-hidden="true"
           className="spring-slide pointer-events-none absolute inset-y-1.5 left-1.5 right-1.5"
         >
           <div
-            className="spring-slide h-full rounded-[1.35rem] bg-soft shadow-xs"
+            className="spring-slide glass-nav-pill h-full rounded-[1.5rem]"
             style={{
               width: `${100 / items.length}%`,
               transform: `translateX(${activeIndex * 100}%)`,
@@ -96,7 +95,7 @@ export function BottomNav({ items }: { items: BottomNavItem[] }) {
                   end={item.end}
                   aria-current={isActive ? 'page' : undefined}
                   onPointerDown={(e) => spawnRipple(e, item.to)}
-                  className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[1.35rem] px-1 py-1.5 transition-colors duration-200 ${
+                  className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[1.5rem] px-1 py-1.5 transition-all duration-200 active:scale-95 ${
                     isActive
                       ? 'text-accent-text'
                       : 'text-muted hover:text-ink active:text-ink'
@@ -132,7 +131,6 @@ export function BottomNav({ items }: { items: BottomNavItem[] }) {
                     {item.label}
                   </span>
 
-                  {/* Tiny active anchor dot */}
                   <span
                     aria-hidden="true"
                     className={`mt-0.5 h-1 w-1 rounded-full bg-accent transition-all duration-200 ${

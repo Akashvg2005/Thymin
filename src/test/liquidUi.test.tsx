@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { LiquidRing } from '../components/LiquidRing';
 import { LiquidBackdrop } from '../components/LiquidBackdrop';
@@ -21,7 +22,11 @@ describe('Liquid UI components', () => {
   });
 
   it('hides the decorative backdrop from assistive technology', () => {
-    const { container } = render(<LiquidBackdrop />);
+    const { container } = render(
+      <MemoryRouter>
+        <LiquidBackdrop />
+      </MemoryRouter>,
+    );
     const root = container.firstElementChild;
     expect(root).toHaveAttribute('aria-hidden', 'true');
     expect(root).toHaveClass('pointer-events-none');
