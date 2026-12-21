@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -39,8 +39,15 @@ function getPasswordStrength(pw: string): { score: number; label: string } {
 }
 
 export function AuthPage() {
-  const { signUp, logIn, signInWithGoogle, resetPassword, isFirebase } =
-    useAuth();
+  const {
+    signUp,
+    logIn,
+    signInWithGoogle,
+    resetPassword,
+    isFirebase,
+    pendingRegisterPrompt,
+    clearPendingRegisterPrompt,
+  } = useAuth();
   const { theme, setTheme } = useTheme();
   const [mode, setMode] = useState<'signup' | 'login'>('signup');
   const [email, setEmail] = useState('');
@@ -58,6 +65,18 @@ export function AuthPage() {
     [email],
   );
   const strength = useMemo(() => getPasswordStrength(password), [password]);
+
+  // If Google login detected an unregistered account, switch cleanly to Register
+  useEffect(() => {
+    if (!pendingRegisterPrompt) return;
+    setMode('signup');
+    if (pendingRegisterPrompt.email) {
+      setEmail(pendingRegisterPrompt.email);
+    }
+    setNotice(pendingRegisterPrompt.message);
+    setError('');
+    clearPendingRegisterPrompt();
+  }, [pendingRegisterPrompt, clearPendingRegisterPrompt]);
 
   function switchMode(next: 'signup' | 'login') {
     if (next === mode) return;
@@ -125,7 +144,18 @@ export function AuthPage() {
     setNotice('');
     setGoogleSubmitting(true);
     try {
-      await signInWithGoogle();
+      const result = await signInWithGoogle(mode);
+      if (result.needsRegistration) {
+        setMode('signup');
+        if (result.email) {
+          setEmail(result.email);
+        }
+        setNotice(
+          result.email
+            ? `No Thymin account exists for ${result.email} yet. Please register here to get started.`
+            : 'No Thymin account exists for this Google account yet. Please register here to get started.',
+        );
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Could not sign in with Google.',

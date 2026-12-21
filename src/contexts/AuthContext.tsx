@@ -1,13 +1,16 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
   getRedirectResult,
   linkWithPopup,
   linkWithRedirect,
@@ -93,13 +96,27 @@ interface LocalAccountRecord {
   passwordHash: string;
 }
 
+export interface GoogleSignInResult {
+  needsRegistration: boolean;
+  email?: string;
+}
+
+export interface PendingRegisterPrompt {
+  email: string;
+  message: string;
+}
+
+const GOOGLE_INTENT_KEY = 'thymin_google_intent';
+
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   isFirebase: boolean;
+  pendingRegisterPrompt: PendingRegisterPrompt | null;
+  clearPendingRegisterPrompt: () => void;
   signUp: (email: string, password: string) => Promise<void>;
   logIn: (email: string, password: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: (intent: 'login' | 'signup') => Promise<GoogleSignInResult>;
   linkGoogleAccount: () => Promise<void>;
   unlinkGoogleAccount: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
@@ -139,6 +156,13 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [pendingRegisterPrompt, setPendingRegisterPrompt] =
+    useState<PendingRegisterPrompt | null>(null);
+  const checkingGoogleLoginRef = useRef(false);
+
+  const clearPendingRegisterPrompt = useCallback(() => {
+    setPendingRegisterPrompt(null);
+  }, []);
 
   useEffect(() => {
     const svc = getFirebaseServices();
@@ -164,17 +188,59 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Complete redirect-based Google sign-in/linking on mobile browsers
+    const redirectIntent = (() => {
+      try {
+        return sessionStorage.getItem(GOOGLE_INTENT_KEY);
+      } catch {
+        return null;
+      }
+    })();
+
+    if (redirectIntent === 'login') {
+      checkingGoogleLoginRef.current = true;
+    }
+
     getRedirectResult(svc.auth)
-      .then((res) => {
-        if (res?.user) {
-          setUser(mapFirebaseUser(res.user));
+      .then(async (res) => {
+        try {
+          sessionStorage.removeItem(GOOGLE_INTENT_KEY);
+        } catch {
+          // Ignore storage restrictions
         }
+        if (!res?.user) return;
+        const isNew = Boolean(getAdditionalUserInfo(res)?.isNewUser);
+        if (redirectIntent === 'login' && isNew) {
+          const email = res.user.email ?? '';
+          try {
+            await res.user.delete();
+          } catch {
+            await firebaseSignOut(svc.auth);
+          }
+          setUser(null);
+          setPendingRegisterPrompt({
+            email,
+            message: email
+              ? `No Thymin account exists for ${email} yet. Please register here to get started.`
+              : 'No Thymin account exists for this Google account yet. Please register here to get started.',
+          });
+          return;
+        }
+        setUser(mapFirebaseUser(res.user));
       })
       .catch(() => {
         // Handled cleanly via onAuthStateChanged / user-initiated retry
+      })
+      .finally(() => {
+        if (redirectIntent === 'login') {
+          checkingGoogleLoginRef.current = false;
+        }
       });
 
     const unsub = onAuthStateChanged(svc.auth, (fbUser) => {
+      // Prevent flashing onboarding while verifying a Google login intent
+      if (checkingGoogleLoginRef.current && fbUser) {
+        return;
+      }
       if (fbUser) {
         setUser(mapFirebaseUser(fbUser));
       } else {
@@ -261,7 +327,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(authUser);
   }
 
-  async function signInWithGoogle() {
+  async function signInWithGoogle(
+    intent: 'login' | 'signup',
+  ): Promise<GoogleSignInResult> {
     const svc = getFirebaseServices();
     if (!svc) {
       throw new Error(
@@ -269,9 +337,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     }
     const provider = makeGoogleProvider();
+    if (intent === 'login') {
+      checkingGoogleLoginRef.current = true;
+    }
     try {
       const cred = await signInWithPopup(svc.auth, provider);
+      const isNew = Boolean(getAdditionalUserInfo(cred)?.isNewUser);
+
+      // When logging in with an unregistered Google account, do NOT silently
+      // create an account — remove the temp record and guide user to Register.
+      if (intent === 'login' && isNew) {
+        const email = cred.user.email ?? '';
+        try {
+          await cred.user.delete();
+        } catch {
+          await firebaseSignOut(svc.auth);
+        }
+        setUser(null);
+        setPendingRegisterPrompt({
+          email,
+          message: email
+            ? `No Thymin account exists for ${email} yet. Please register here to get started.`
+            : 'No Thymin account exists for this Google account yet. Please register here to get started.',
+        });
+        return { needsRegistration: true, email };
+      }
+
+      setPendingRegisterPrompt(null);
       setUser(mapFirebaseUser(cred.user));
+      return { needsRegistration: false, email: cred.user.email ?? undefined };
     } catch (err) {
       const code =
         err && typeof err === 'object' && 'code' in err
@@ -279,10 +373,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           : '';
       // Mobile browsers sometimes block popups — fall back gracefully to redirect
       if (code === 'auth/popup-blocked') {
+        try {
+          sessionStorage.setItem(GOOGLE_INTENT_KEY, intent);
+        } catch {
+          // Ignore storage restrictions
+        }
         await signInWithRedirect(svc.auth, provider);
-        return;
+        return { needsRegistration: false };
       }
       throw new Error(formatAuthError(err));
+    } finally {
+      checkingGoogleLoginRef.current = false;
     }
   }
 
@@ -375,6 +476,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         loading,
         isFirebase: isFirebaseConfigured,
+        pendingRegisterPrompt,
+        clearPendingRegisterPrompt,
         signUp,
         logIn,
         signInWithGoogle,
