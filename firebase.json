@@ -29,6 +29,15 @@
     ],
     "headers": [
       {
+        "source": "/@(index.html|sw.js|registerSW.js|manifest.webmanifest)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(js|css|svg|png|woff2)",
         "headers": [
           {
