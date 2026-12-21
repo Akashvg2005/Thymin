@@ -6,11 +6,19 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  getRedirectResult,
+  linkWithPopup,
+  linkWithRedirect,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
   signOut as firebaseSignOut,
+  unlink,
+  type User as FirebaseUser,
 } from 'firebase/auth';
 import { getFirebaseServices, isFirebaseConfigured } from '../lib/firebase';
 
@@ -20,6 +28,22 @@ function formatAuthError(err: unknown): string {
       ? String((err as { code: unknown }).code)
       : '';
   switch (code) {
+    case 'auth/configuration-not-found':
+      return 'Firebase Authentication is not enabled yet for this project. Open Firebase Console → Authentication → Sign-in method and enable Email/Password and Google.';
+    case 'auth/operation-not-allowed':
+      return 'This sign-in method is disabled in Firebase Console → Authentication → Sign-in method.';
+    case 'auth/unauthorized-domain':
+      return 'This domain is not authorized yet. Add thymin-app.web.app in Firebase Console → Authentication → Settings → Authorized domains.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in popup was closed before completing.';
+    case 'auth/credential-already-in-use':
+      return 'That Google account is already linked to another Thymin user.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using a password. Log in with your email first, then link Google from Settings.';
+    case 'auth/provider-already-linked':
+      return 'Google is already linked to this account.';
+    case 'auth/requires-recent-login':
+      return 'For your security, please log out and log back in before changing account links.';
     case 'auth/email-already-in-use':
       return 'An account with this email already exists. Try logging in instead.';
     case 'auth/invalid-email':
@@ -43,6 +67,24 @@ export interface AuthUser {
   uid: string;
   email: string;
   mode: 'firebase' | 'local';
+  providerIds: string[];
+  displayName?: string | null;
+}
+
+function mapFirebaseUser(fbUser: FirebaseUser): AuthUser {
+  return {
+    uid: fbUser.uid,
+    email: fbUser.email ?? '',
+    mode: 'firebase',
+    providerIds: fbUser.providerData.map((p) => p.providerId),
+    displayName: fbUser.displayName,
+  };
+}
+
+function makeGoogleProvider() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  return provider;
 }
 
 interface LocalAccountRecord {
@@ -57,6 +99,9 @@ interface AuthContextValue {
   isFirebase: boolean;
   signUp: (email: string, password: string) => Promise<void>;
   logIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  linkGoogleAccount: () => Promise<void>;
+  unlinkGoogleAccount: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   logOut: () => Promise<void>;
   deleteCurrentAuth: () => Promise<void>;
@@ -101,7 +146,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const raw = localStorage.getItem(LOCAL_SESSION_KEY);
         if (raw) {
-          setUser(JSON.parse(raw) as AuthUser);
+          const parsed = JSON.parse(raw) as Partial<AuthUser>;
+          setUser({
+            uid: parsed.uid ?? '',
+            email: parsed.email ?? '',
+            mode: 'local',
+            providerIds: Array.isArray(parsed.providerIds)
+              ? parsed.providerIds
+              : ['password'],
+          });
         }
       } catch {
         setUser(null);
@@ -110,13 +163,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    // Complete redirect-based Google sign-in/linking on mobile browsers
+    getRedirectResult(svc.auth)
+      .then((res) => {
+        if (res?.user) {
+          setUser(mapFirebaseUser(res.user));
+        }
+      })
+      .catch(() => {
+        // Handled cleanly via onAuthStateChanged / user-initiated retry
+      });
+
     const unsub = onAuthStateChanged(svc.auth, (fbUser) => {
       if (fbUser) {
-        setUser({
-          uid: fbUser.uid,
-          email: fbUser.email ?? '',
-          mode: 'firebase',
-        });
+        setUser(mapFirebaseUser(fbUser));
       } else {
         setUser(null);
       }
@@ -128,7 +188,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signUp(email: string, password: string) {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || password.length < 6) {
-      throw new Error('Please enter a valid email and a password of at least 6 characters.');
+      throw new Error(
+        'Please enter a valid email and a password of at least 6 characters.',
+      );
     }
     const svc = getFirebaseServices();
     if (svc) {
@@ -138,11 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           cleanEmail,
           password,
         );
-        setUser({
-          uid: cred.user.uid,
-          email: cred.user.email ?? cleanEmail,
-          mode: 'firebase',
-        });
+        setUser(mapFirebaseUser(cred.user));
         return;
       } catch (err) {
         throw new Error(formatAuthError(err));
@@ -151,14 +209,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const accounts = readLocalAccounts();
     if (accounts.some((a) => a.email === cleanEmail)) {
-      throw new Error('An account with this email already exists on this device.');
+      throw new Error(
+        'An account with this email already exists on this device.',
+      );
     }
     const uid = `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const passwordHash = await hashLocalPassword(password);
     accounts.push({ uid, email: cleanEmail, passwordHash });
     writeLocalAccounts(accounts);
 
-    const authUser: AuthUser = { uid, email: cleanEmail, mode: 'local' };
+    const authUser: AuthUser = {
+      uid,
+      email: cleanEmail,
+      mode: 'local',
+      providerIds: ['password'],
+    };
     localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(authUser));
     setUser(authUser);
   }
@@ -173,11 +238,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           cleanEmail,
           password,
         );
-        setUser({
-          uid: cred.user.uid,
-          email: cred.user.email ?? cleanEmail,
-          mode: 'firebase',
-        });
+        setUser(mapFirebaseUser(cred.user));
         return;
       } catch (err) {
         throw new Error(formatAuthError(err));
@@ -194,9 +255,75 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       uid: found.uid,
       email: found.email,
       mode: 'local',
+      providerIds: ['password'],
     };
     localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(authUser));
     setUser(authUser);
+  }
+
+  async function signInWithGoogle() {
+    const svc = getFirebaseServices();
+    if (!svc) {
+      throw new Error(
+        'Google sign-in requires cloud Firebase Authentication to be configured.',
+      );
+    }
+    const provider = makeGoogleProvider();
+    try {
+      const cred = await signInWithPopup(svc.auth, provider);
+      setUser(mapFirebaseUser(cred.user));
+    } catch (err) {
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code: unknown }).code)
+          : '';
+      // Mobile browsers sometimes block popups — fall back gracefully to redirect
+      if (code === 'auth/popup-blocked') {
+        await signInWithRedirect(svc.auth, provider);
+        return;
+      }
+      throw new Error(formatAuthError(err));
+    }
+  }
+
+  async function linkGoogleAccount() {
+    const svc = getFirebaseServices();
+    if (!svc || !svc.auth.currentUser) {
+      throw new Error(
+        'Google account linking requires a signed-in cloud Firebase account.',
+      );
+    }
+    const provider = makeGoogleProvider();
+    try {
+      const cred = await linkWithPopup(svc.auth.currentUser, provider);
+      setUser(mapFirebaseUser(cred.user));
+    } catch (err) {
+      const code =
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code: unknown }).code)
+          : '';
+      if (code === 'auth/popup-blocked') {
+        await linkWithRedirect(svc.auth.currentUser, provider);
+        return;
+      }
+      throw new Error(formatAuthError(err));
+    }
+  }
+
+  async function unlinkGoogleAccount() {
+    const svc = getFirebaseServices();
+    if (!svc || !svc.auth.currentUser) return;
+    if (svc.auth.currentUser.providerData.length <= 1) {
+      throw new Error(
+        'Add another sign-in method before unlinking Google so you do not lose access.',
+      );
+    }
+    try {
+      const updated = await unlink(svc.auth.currentUser, 'google.com');
+      setUser(mapFirebaseUser(updated));
+    } catch (err) {
+      throw new Error(formatAuthError(err));
+    }
   }
 
   async function resetPassword(email: string) {
@@ -206,7 +333,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const svc = getFirebaseServices();
     if (!svc) {
-      throw new Error('Password reset emails are only available in cloud mode.');
+      throw new Error(
+        'Password reset emails are only available in cloud mode.',
+      );
     }
     try {
       await sendPasswordResetEmail(svc.auth, cleanEmail);
@@ -248,6 +377,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isFirebase: isFirebaseConfigured,
         signUp,
         logIn,
+        signInWithGoogle,
+        linkGoogleAccount,
+        unlinkGoogleAccount,
         resetPassword,
         logOut,
         deleteCurrentAuth,

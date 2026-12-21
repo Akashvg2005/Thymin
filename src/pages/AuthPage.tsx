@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Logo } from '../components/Logo';
+import { GoogleIcon } from '../components/GoogleIcon';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { CrisisBanner } from '../components/CrisisBanner';
 import { useAuth } from '../contexts/AuthContext';
@@ -38,7 +39,8 @@ function getPasswordStrength(pw: string): { score: number; label: string } {
 }
 
 export function AuthPage() {
-  const { signUp, logIn, resetPassword, isFirebase } = useAuth();
+  const { signUp, logIn, signInWithGoogle, resetPassword, isFirebase } =
+    useAuth();
   const { theme, setTheme } = useTheme();
   const [mode, setMode] = useState<'signup' | 'login'>('signup');
   const [email, setEmail] = useState('');
@@ -48,6 +50,7 @@ export function AuthPage() {
   const [errorTick, setErrorTick] = useState(0);
   const [notice, setNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [crisisOpen, setCrisisOpen] = useState(false);
 
   const emailValid = useMemo(
@@ -114,6 +117,22 @@ export function AuthPage() {
         err instanceof Error ? err.message : 'Could not send reset email.',
       );
       setErrorTick((t) => t + 1);
+    }
+  }
+
+  async function handleGoogleAuth() {
+    setError('');
+    setNotice('');
+    setGoogleSubmitting(true);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Could not sign in with Google.',
+      );
+      setErrorTick((t) => t + 1);
+    } finally {
+      setGoogleSubmitting(false);
     }
   }
 
@@ -380,7 +399,7 @@ export function AuthPage() {
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || googleSubmitting}
                   className="tap-press group flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-on-accent shadow-sm hover:opacity-95 disabled:opacity-65"
                 >
                   {submitting ? (
@@ -401,6 +420,28 @@ export function AuthPage() {
                   )}
                 </button>
               </form>
+
+              <div className="my-4 flex items-center gap-3">
+                <span className="h-px flex-1 bg-line/80" aria-hidden="true" />
+                <span className="text-[11px] font-medium uppercase tracking-wide text-muted">
+                  or
+                </span>
+                <span className="h-px flex-1 bg-line/80" aria-hidden="true" />
+              </div>
+
+              <button
+                type="button"
+                disabled={submitting || googleSubmitting}
+                onClick={() => void handleGoogleAuth()}
+                className="tap-press flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink shadow-xs hover:bg-soft disabled:opacity-65"
+              >
+                {googleSubmitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <GoogleIcon className="h-4 w-4" />
+                )}
+                <span>Continue with Google</span>
+              </button>
             </div>
 
             <div className="mt-5 flex items-center justify-center gap-2 border-t border-line/70 pt-4 text-[11px] text-muted">

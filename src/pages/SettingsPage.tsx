@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
+import { GoogleIcon } from '../components/GoogleIcon';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { COUNTRIES } from '../data/helplines';
 import { useAuth } from '../contexts/AuthContext';
@@ -55,7 +56,12 @@ function toggleItem<T>(list: T[], item: T): T[] {
 }
 
 export function SettingsPage() {
-  const { user, logOut } = useAuth();
+  const {
+    user,
+    logOut,
+    linkGoogleAccount,
+    unlinkGoogleAccount,
+  } = useAuth();
   const {
     profile,
     saveProfile,
@@ -87,8 +93,35 @@ export function SettingsPage() {
   const [countryCode, setCountryCode] = useState(profile?.countryCode ?? 'IN');
   const [savedNote, setSavedNote] = useState('');
   const [deleteError, setDeleteError] = useState('');
+  const [linkStatus, setLinkStatus] = useState('');
+  const [linkError, setLinkError] = useState('');
+  const [linking, setLinking] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const googleLinked = Boolean(user?.providerIds.includes('google.com'));
+  const hasPassword = Boolean(user?.providerIds.includes('password'));
+
+  async function handleToggleGoogleLink() {
+    setLinkError('');
+    setLinkStatus('');
+    setLinking(true);
+    try {
+      if (googleLinked) {
+        await unlinkGoogleAccount();
+        setLinkStatus('Google account unlinked.');
+      } else {
+        await linkGoogleAccount();
+        setLinkStatus('Google account linked successfully.');
+      }
+    } catch (err) {
+      setLinkError(
+        err instanceof Error ? err.message : 'Could not update Google link.',
+      );
+    } finally {
+      setLinking(false);
+    }
+  }
 
   if (!profile) return null;
 
@@ -436,6 +469,64 @@ export function SettingsPage() {
             />
           </label>
         ))}
+      </section>
+
+      <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+        <h2 className="font-display text-xl font-medium text-ink">
+          Linked accounts
+        </h2>
+        <p className="text-xs text-muted">
+          Link your Google account so you can sign in with either email or
+          Google on any device.
+        </p>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-bg p-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface">
+              <GoogleIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-sm font-semibold text-ink">Google</div>
+              <div className="text-xs text-muted">
+                {googleLinked
+                  ? 'Linked to your Thymin account'
+                  : 'Not linked yet'}
+              </div>
+            </div>
+          </div>
+
+          {user?.mode === 'firebase' ? (
+            <button
+              type="button"
+              disabled={linking || (googleLinked && !hasPassword)}
+              onClick={() => void handleToggleGoogleLink()}
+              className="tap-press min-h-11 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-soft disabled:opacity-55"
+            >
+              {linking
+                ? 'Please wait…'
+                : googleLinked
+                  ? hasPassword
+                    ? 'Unlink Google'
+                    : 'Primary sign-in'
+                  : 'Link Google account'}
+            </button>
+          ) : (
+            <span className="rounded-full bg-soft px-3 py-1 text-[11px] font-semibold text-muted">
+              Cloud mode only
+            </span>
+          )}
+        </div>
+
+        {linkStatus && (
+          <p role="status" className="text-xs font-medium text-accent-text">
+            {linkStatus}
+          </p>
+        )}
+        {linkError && (
+          <p role="alert" className="text-xs font-medium text-danger">
+            {linkError}
+          </p>
+        )}
       </section>
 
       <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">

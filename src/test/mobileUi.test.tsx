@@ -54,5 +54,8 @@ describe('Mobile-first BottomNav & interactive AuthPage', () => {
     expect(
       screen.getByRole('heading', { name: /Welcome back/i }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Continue with Google/i }),
+    ).toBeInTheDocument();
   });
 });

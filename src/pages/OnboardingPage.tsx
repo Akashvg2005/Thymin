@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { COUNTRIES } from '../data/helplines';
+import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import type {
   ActivityLevel,
@@ -55,11 +56,14 @@ function toggleItem<T>(list: T[], item: T): T[] {
 }
 
 export function OnboardingPage() {
+  const { user } = useAuth();
   const { profile, saveProfile, updateThemeAndPersist } = useData();
   const navigate = useNavigate();
 
   const [step, setStep] = useState(0);
-  const [firstName, setFirstName] = useState(profile?.firstName ?? '');
+  const [firstName, setFirstName] = useState(
+    profile?.firstName || user?.displayName?.split(' ')[0] || '',
+  );
   const [ageConfirmed, setAgeConfirmed] = useState(profile?.ageConfirmed ?? false);
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>(
     profile?.activityLevel ?? 'light',
