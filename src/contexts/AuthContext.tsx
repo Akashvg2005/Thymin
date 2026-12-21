@@ -1,0 +1,266 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+} from 'firebase/auth';
+import { getFirebaseServices, isFirebaseConfigured } from '../lib/firebase';
+
+function formatAuthError(err: unknown): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code: unknown }).code)
+      : '';
+  switch (code) {
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists. Try logging in instead.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/weak-password':
+      return 'Please choose a password of at least 6 characters.';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Email or password did not match.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please pause for a moment and try again.';
+    case 'auth/network-request-failed':
+      return 'Network unavailable. Check your connection and try again.';
+    default:
+      return err instanceof Error ? err.message : 'Could not complete sign-in.';
+  }
+}
+
+export interface AuthUser {
+  uid: string;
+  email: string;
+  mode: 'firebase' | 'local';
+}
+
+interface LocalAccountRecord {
+  uid: string;
+  email: string;
+  passwordHash: string;
+}
+
+interface AuthContextValue {
+  user: AuthUser | null;
+  loading: boolean;
+  isFirebase: boolean;
+  signUp: (email: string, password: string) => Promise<void>;
+  logIn: (email: string, password: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  logOut: () => Promise<void>;
+  deleteCurrentAuth: () => Promise<void>;
+}
+
+const LOCAL_ACCOUNTS_KEY = 'mindmotion_local_accounts_v1';
+const LOCAL_SESSION_KEY = 'mindmotion_local_session_v1';
+
+async function hashLocalPassword(password: string): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const encoded = new TextEncoder().encode(`mindmotion-local:${password}`);
+    const digest = await crypto.subtle.digest('SHA-256', encoded);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  return btoa(password);
+}
+
+function readLocalAccounts(): LocalAccountRecord[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_ACCOUNTS_KEY);
+    return raw ? (JSON.parse(raw) as LocalAccountRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalAccounts(accounts: LocalAccountRecord[]) {
+  localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const svc = getFirebaseServices();
+    if (!svc) {
+      try {
+        const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+        if (raw) {
+          setUser(JSON.parse(raw) as AuthUser);
+        }
+      } catch {
+        setUser(null);
+      }
+      setLoading(false);
+      return;
+    }
+
+    const unsub = onAuthStateChanged(svc.auth, (fbUser) => {
+      if (fbUser) {
+        setUser({
+          uid: fbUser.uid,
+          email: fbUser.email ?? '',
+          mode: 'firebase',
+        });
+      } else {
+        setUser(null);
+      }
+      setLoading(false);
+    });
+    return unsub;
+  }, []);
+
+  async function signUp(email: string, password: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || password.length < 6) {
+      throw new Error('Please enter a valid email and a password of at least 6 characters.');
+    }
+    const svc = getFirebaseServices();
+    if (svc) {
+      try {
+        const cred = await createUserWithEmailAndPassword(
+          svc.auth,
+          cleanEmail,
+          password,
+        );
+        setUser({
+          uid: cred.user.uid,
+          email: cred.user.email ?? cleanEmail,
+          mode: 'firebase',
+        });
+        return;
+      } catch (err) {
+        throw new Error(formatAuthError(err));
+      }
+    }
+
+    const accounts = readLocalAccounts();
+    if (accounts.some((a) => a.email === cleanEmail)) {
+      throw new Error('An account with this email already exists on this device.');
+    }
+    const uid = `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const passwordHash = await hashLocalPassword(password);
+    accounts.push({ uid, email: cleanEmail, passwordHash });
+    writeLocalAccounts(accounts);
+
+    const authUser: AuthUser = { uid, email: cleanEmail, mode: 'local' };
+    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(authUser));
+    setUser(authUser);
+  }
+
+  async function logIn(email: string, password: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    const svc = getFirebaseServices();
+    if (svc) {
+      try {
+        const cred = await signInWithEmailAndPassword(
+          svc.auth,
+          cleanEmail,
+          password,
+        );
+        setUser({
+          uid: cred.user.uid,
+          email: cred.user.email ?? cleanEmail,
+          mode: 'firebase',
+        });
+        return;
+      } catch (err) {
+        throw new Error(formatAuthError(err));
+      }
+    }
+
+    const accounts = readLocalAccounts();
+    const found = accounts.find((a) => a.email === cleanEmail);
+    const passwordHash = await hashLocalPassword(password);
+    if (!found || found.passwordHash !== passwordHash) {
+      throw new Error('Email or password did not match on this device.');
+    }
+    const authUser: AuthUser = {
+      uid: found.uid,
+      email: found.email,
+      mode: 'local',
+    };
+    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(authUser));
+    setUser(authUser);
+  }
+
+  async function resetPassword(email: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) {
+      throw new Error('Enter your email address above first.');
+    }
+    const svc = getFirebaseServices();
+    if (!svc) {
+      throw new Error('Password reset emails are only available in cloud mode.');
+    }
+    try {
+      await sendPasswordResetEmail(svc.auth, cleanEmail);
+    } catch (err) {
+      throw new Error(formatAuthError(err));
+    }
+  }
+
+  async function logOut() {
+    const svc = getFirebaseServices();
+    if (svc) {
+      await firebaseSignOut(svc.auth);
+    } else {
+      localStorage.removeItem(LOCAL_SESSION_KEY);
+    }
+    setUser(null);
+  }
+
+  async function deleteCurrentAuth() {
+    const svc = getFirebaseServices();
+    if (svc && svc.auth.currentUser) {
+      await svc.auth.currentUser.delete();
+      setUser(null);
+      return;
+    }
+    if (user) {
+      const remaining = readLocalAccounts().filter((a) => a.uid !== user.uid);
+      writeLocalAccounts(remaining);
+    }
+    localStorage.removeItem(LOCAL_SESSION_KEY);
+    setUser(null);
+  }
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        isFirebase: isFirebaseConfigured,
+        signUp,
+        logIn,
+        resetPassword,
+        logOut,
+        deleteCurrentAuth,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}

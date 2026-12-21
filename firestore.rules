@@ -1,0 +1,48 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Per-user profile, check-ins, sessions, and private journal entries.
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /checkins/{dateId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /sessions/{sessionId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /journal/{entryId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Curated library is read-only to signed-in users.
+    // Valid alternating Firestore collection paths (fixes library/exercises/{id}).
+    match /exercises/{exerciseId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    match /practices/{practiceId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Coach evaluation logs are written strictly by Cloud Functions (no journal text).
+    match /coachLogs/{logId} {
+      allow read, write: if false;
+    }
+
+    // Default deny.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

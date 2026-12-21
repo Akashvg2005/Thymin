@@ -1,0 +1,17 @@
+node_modules
+dist
+functions/lib
+functions/node_modules
+.env
+.env.local
+functions/.env
+functions/.env.*
+functions/.secret.local
+playwright-report
+test-results
+*.log
+*.tsbuildinfo
+.firebase
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
