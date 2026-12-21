@@ -27,6 +27,7 @@ export function SessionPage() {
       const ex = EXERCISE_MAP.get(b.exerciseId);
       return {
         id: `${b.exerciseId}-${i}`,
+        exerciseId: b.exerciseId,
         kind: 'body',
         name: ex?.name ?? b.exerciseId,
         seconds: b.seconds,

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Check, Pause, Play, SkipForward } from 'lucide-react';
+import { Camera, Check, Pause, Play, SkipForward } from 'lucide-react';
 import { formatDuration } from '../lib/date';
+import { CameraFormCoach } from './CameraFormCoach';
 
 export interface ActiveSessionStep {
   id: string;
+  exerciseId?: string;
   kind: 'body' | 'mind';
   name: string;
   seconds: number;
@@ -22,6 +24,7 @@ export function BodyTimer({
   const [index, setIndex] = useState(0);
   const [remaining, setRemaining] = useState(items[0]?.seconds ?? 60);
   const [running, setRunning] = useState(true);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [bodyDone, setBodyDone] = useState(0);
   const [mindDone, setMindDone] = useState(0);
 
@@ -83,10 +86,37 @@ export function BodyTimer({
         <span className="inline-flex items-center rounded-full bg-soft px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent-text">
           {current.kind === 'body' ? 'Body movement' : 'Mind practice'}
         </span>
-        <span className="text-xs font-medium text-muted">
-          Step {index + 1} of {items.length}
-        </span>
+        <div className="flex items-center gap-2">
+          {current.kind === 'body' && (
+            <button
+              type="button"
+              aria-pressed={cameraOpen}
+              onClick={() => setCameraOpen((v) => !v)}
+              className={`tap-press inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                cameraOpen
+                  ? 'border-accent bg-accent text-on-accent'
+                  : 'border-line bg-bg text-ink hover:border-accent/60'
+              }`}
+            >
+              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+              {cameraOpen ? 'Hide camera' : 'Form camera'}
+            </button>
+          )}
+          <span className="text-xs font-medium text-muted">
+            Step {index + 1} of {items.length}
+          </span>
+        </div>
       </div>
+
+      {current.kind === 'body' && cameraOpen && (
+        <div className="mt-4">
+          <CameraFormCoach
+            exerciseId={current.exerciseId}
+            exerciseName={current.name}
+            autoStart
+          />
+        </div>
+      )}
 
       <h2 className="mt-4 font-display text-3xl font-medium text-ink">
         {current.name}

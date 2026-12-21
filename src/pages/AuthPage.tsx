@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import {
   Activity,
   ArrowRight,
+  Camera,
   Check,
   Eye,
   EyeOff,
@@ -19,6 +20,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
 const VALUE_PILLS = [
+  { icon: Camera, label: 'On-device form camera' },
   { icon: Activity, label: 'Equal body & mind' },
   { icon: Sparkles, label: 'Honest AI coach' },
   { icon: ShieldCheck, label: 'Privacy by default' },
@@ -157,7 +159,7 @@ export function AuthPage() {
           </p>
 
           {/* Horizontally swipeable chips on mobile, clean grid on desktop */}
-          <div className="no-scrollbar -mx-4 mt-5 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+          <div className="no-scrollbar -mx-4 mt-5 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
             {VALUE_PILLS.map((pill) => {
               const Icon = pill.icon;
               return (

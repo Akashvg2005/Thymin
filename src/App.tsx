@@ -5,6 +5,7 @@ import { DataProvider, useData } from './contexts/DataContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthPage } from './pages/AuthPage';
 import { CheckInPage } from './pages/CheckInPage';
+import { FormCoachPage } from './pages/FormCoachPage';
 import { HomePage } from './pages/HomePage';
 import { JournalPage } from './pages/JournalPage';
 import { MindPage } from './pages/MindPage';
@@ -44,6 +45,7 @@ function AppRoutes() {
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/check-in" element={<CheckInPage />} />
+        <Route path="/form-coach" element={<FormCoachPage />} />
         <Route path="/session" element={<SessionPage />} />
         <Route path="/mind" element={<MindPage />} />
         <Route path="/journal" element={<JournalPage />} />

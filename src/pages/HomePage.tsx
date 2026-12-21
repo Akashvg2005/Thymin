@@ -4,6 +4,7 @@ import {
   Activity,
   ArrowRight,
   BookOpen,
+  Camera,
   Feather,
   HeartHandshake,
   SlidersHorizontal,
@@ -345,7 +346,22 @@ export function HomePage() {
         </section>
       )}
 
-      <section className="animate-enter-delay-1 grid grid-cols-2 gap-3 sm:gap-4">
+      <section className="animate-enter-delay-1 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <Link
+          to="/form-coach"
+          className="tap-press group col-span-2 rounded-3xl border border-line bg-surface p-4 transition hover:border-accent/60 sm:col-span-1 sm:p-5"
+        >
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-soft text-accent-text">
+            <Camera className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <h3 className="mt-3 font-display text-lg font-medium text-ink sm:text-xl">
+            Live Form Coach
+          </h3>
+          <p className="mt-1 text-xs text-muted sm:text-sm">
+            On-device camera cues &amp; rep counting.
+          </p>
+        </Link>
+
         <Link
           to="/mind"
           className="tap-press group rounded-3xl border border-line bg-surface p-4 transition hover:border-accent/60 sm:p-5"

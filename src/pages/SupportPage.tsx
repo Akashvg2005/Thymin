@@ -77,6 +77,11 @@ export function SupportPage() {
           after 90 days.
         </p>
         <p>
+          <strong className="text-ink">Camera privacy:</strong> Live Form Coach
+          processes camera frames strictly on your device using MediaPipe Pose
+          Landmarker. Video is never recorded, uploaded, or sent to any AI model.
+        </p>
+        <p>
           <strong className="text-ink">Your rights (DPDP Act 2023 &amp; GDPR):</strong>{' '}
           You can withdraw consent, export your complete data as JSON, or delete
           your account from Settings anytime. Server-side deletion completes within
