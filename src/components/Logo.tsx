@@ -26,7 +26,7 @@ export function Logo({ size = 32 }: { size?: number }) {
         <circle cx="64" cy="64" r="7" fill="var(--on-accent)" />
       </svg>
       <span className="font-display text-xl font-medium tracking-tight text-ink">
-        MindMotion
+        Thymin
       </span>
     </span>
   );

@@ -391,7 +391,7 @@ export function AuthPage() {
                   ) : (
                     <>
                       <span>
-                        {mode === 'signup' ? 'Start gently' : 'Continue to MindMotion'}
+                        {mode === 'signup' ? 'Start gently' : 'Continue to Thymin'}
                       </span>
                       <ArrowRight
                         className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"

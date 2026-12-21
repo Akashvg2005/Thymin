@@ -137,7 +137,7 @@ export function CrisisBanner({
         </ul>
 
         <p className="mt-5 text-xs text-muted">
-          MindMotion is a self-care and movement tool—not a medical service or
+          Thymin is a self-care and movement tool—not a medical service or
           emergency responder. If you are in immediate physical danger, please
           call your local emergency number or visit the nearest hospital.
         </p>

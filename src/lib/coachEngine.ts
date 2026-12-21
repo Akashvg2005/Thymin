@@ -218,7 +218,7 @@ export function buildRuleBasedPlan(
 
   if (safety.medicalRequest) {
     explanation =
-      'MindMotion cannot offer medical or medication advice, so today focuses on calm breathing while you check with a clinician.';
+      'Thymin cannot offer medical or medication advice, so today focuses on calm breathing while you check with a clinician.';
   } else if (safety.hasInjury) {
     const areaText =
       safety.injuredAreas.length > 0

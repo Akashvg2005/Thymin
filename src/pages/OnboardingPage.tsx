@@ -138,7 +138,7 @@ export function OnboardingPage() {
         return;
       }
       if (!ageConfirmed) {
-        setError('MindMotion is designed for ages 16+ (or with a guardian’s consent).');
+        setError('Thymin is designed for ages 16+ (or with a guardian’s consent).');
         return;
       }
     }
@@ -253,7 +253,7 @@ export function OnboardingPage() {
                   className="mt-1 h-4 w-4 accent-[var(--accent)]"
                 />
                 <span>
-                  I confirm I am at least 16 years old (or using MindMotion with
+                  I confirm I am at least 16 years old (or using Thymin with
                   a parent or guardian’s consent).
                 </span>
               </label>
@@ -498,7 +498,7 @@ export function OnboardingPage() {
                       Use check-ins to adapt my daily plan with the AI coach
                     </span>
                     <span className="block text-xs text-muted">
-                      Uses your mood, energy, stress, and goals. MindMotion never
+                      Uses your mood, energy, stress, and goals. Thymin never
                       claims medical accuracy.
                     </span>
                   </span>

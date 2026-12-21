@@ -28,8 +28,8 @@ export default defineConfig({
       includeAssets: ['icon.svg'],
       manifest: {
         id: '/',
-        name: 'MindMotion',
-        short_name: 'MindMotion',
+        name: 'Thymin',
+        short_name: 'Thymin',
         description:
           'Build physical and mental strength together with feel-first daily coaching.',
         theme_color: '#f3efe7',

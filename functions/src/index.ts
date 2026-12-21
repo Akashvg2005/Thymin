@@ -13,7 +13,7 @@ initializeApp();
 const geminiApiKey = defineSecret('GEMINI_API_KEY');
 
 /**
- * Generates an adapted MindMotion plan via Gemini.
+ * Generates an adapted Thymin plan via Gemini.
  * - API key stays strictly server-side in Secret Manager.
  * - Never writes journal or note text into coachLogs.
  * - Sets expiresAt to +90 days for Firestore TTL auto-deletion.

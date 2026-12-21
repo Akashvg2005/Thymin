@@ -1,6 +1,6 @@
-# MindMotion
+# Thymin
 
-MindMotion is an AI-powered web app (installable PWA) that builds **physical and mental strength together**. Each day users check in on mood, energy, and stress, and MindMotion adapts a guided session of body work, mind practice, or both—with zero streak shaming and rest days that count.
+Thymin is an AI-powered web app (installable PWA) that builds **physical and mental strength together**. Each day users check in on mood, energy, and stress, and Thymin adapts a guided session of body work, mind practice, or both—with zero streak shaming and rest days that count.
 
 ## What's built
 
@@ -29,7 +29,7 @@ npm install
 npm run dev
 ```
 
-Because no Firebase environment variables are required to start, MindMotion opens in **local preview mode** right away—create a local account, complete onboarding, check in, run a session, and switch themes.
+Because no Firebase environment variables are required to start, Thymin opens in **local preview mode** right away—create a local account, complete onboarding, check in, run a session, and switch themes.
 
 ## Tests & build
 
@@ -64,4 +64,4 @@ npm run build
 - [ ] Re-verify all helpline phone numbers and hours in `src/data/helplines.ts`.
 - [ ] Complete a manual screen-reader pass (NVDA / VoiceOver) alongside automated checks.
 - [ ] Run the safety evaluation test set (`src/test/safety.test.ts` + live Gemini prompts) before every release.
-- [ ] Confirm trademark & domain availability for **MindMotion**.
+- [ ] Confirm trademark & domain availability for **Thymin**.

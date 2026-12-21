@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Smoke E2E flows for MindMotion in local preview mode.
+ * Smoke E2E flows for Thymin in local preview mode.
  * Run with: npx playwright test (requires @playwright/test + browser installed).
  */
-test.describe('MindMotion core flows', () => {
+test.describe('Thymin core flows', () => {
   test('switches color theme and persists across reload', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('radio', { name: /Night/i }).click();

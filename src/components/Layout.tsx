@@ -42,7 +42,7 @@ export function Layout() {
           <NavLink
             to="/"
             className="tap-press rounded-xl focus-visible:outline-2"
-            aria-label="MindMotion Home"
+            aria-label="Thymin Home"
           >
             <Logo size={30} />
           </NavLink>
@@ -96,7 +96,7 @@ export function Layout() {
       <footer className="hidden border-t border-line/70 py-6 md:block">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 text-xs text-muted">
           <span>
-            MindMotion builds physical &amp; mental strength together. It does
+            Thymin builds physical &amp; mental strength together. It does
             not diagnose, treat, or replace professional care.
           </span>
           <NavLink

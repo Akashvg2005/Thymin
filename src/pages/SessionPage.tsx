@@ -66,7 +66,7 @@ export function SessionPage() {
           No session queued yet
         </h1>
         <p className="mt-2 text-sm text-muted">
-          Start with a quick daily check-in so MindMotion can prepare a calm
+          Start with a quick daily check-in so Thymin can prepare a calm
           session that fits today.
         </p>
         <Link

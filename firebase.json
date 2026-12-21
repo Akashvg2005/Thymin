@@ -18,7 +18,7 @@
     }
   ],
   "hosting": {
-    "site": "mindmotion-well",
+    "site": "thymin-app",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [

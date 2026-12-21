@@ -173,7 +173,7 @@ export interface Helpline {
 
 export interface ExportPayload {
   exportedAt: string;
-  app: 'MindMotion';
+  app: 'Thymin';
   version: '1.0.0';
   profile: UserProfile | null;
   checkins: CheckIn[];

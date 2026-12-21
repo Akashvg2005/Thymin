@@ -404,7 +404,7 @@ export function CameraFormCoach({
                 </h3>
                 <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[#a6b7ac]">
                   {errorMsg ||
-                    'Prop your phone upright so your body fits in frame. MindMotion checks joint angles locally and gives gentle form cues.'}
+                    'Prop your phone upright so your body fits in frame. Thymin checks joint angles locally and gives gentle form cues.'}
                 </p>
                 <button
                   type="button"

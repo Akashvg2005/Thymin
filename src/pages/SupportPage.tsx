@@ -13,7 +13,7 @@ export function SupportPage() {
           Safety, privacy &amp; support
         </h1>
         <p className="mt-1.5 text-sm text-muted sm:text-base">
-          Transparent boundaries, verified helplines, and how MindMotion protects
+          Transparent boundaries, verified helplines, and how Thymin protects
           your wellbeing data.
         </p>
       </div>
@@ -65,7 +65,7 @@ export function SupportPage() {
           </h2>
         </div>
         <p>
-          <strong className="text-ink">Not medical care:</strong> MindMotion
+          <strong className="text-ink">Not medical care:</strong> Thymin
           never diagnoses, treats, prescribes medication, or issues meal plans.
           All movement comes strictly from a curated library with safety caps.
         </p>

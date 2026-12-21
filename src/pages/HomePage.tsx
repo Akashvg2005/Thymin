@@ -316,7 +316,7 @@ export function HomePage() {
             </div>
 
             <p className="mt-4 text-xs text-muted">
-              MindMotion makes no medical accuracy claims. Stop any movement that
+              Thymin makes no medical accuracy claims. Stop any movement that
               causes sharp pain, and choose Support anytime if you feel overwhelmed.
             </p>
           </section>

@@ -128,7 +128,7 @@ export function buildServerFallbackPlan(input: CoachRequestInput): {
   };
 }
 
-const SYSTEM_INSTRUCTION = `You are the MindMotion AI Coach. MindMotion builds physical and mental strength equally.
+const SYSTEM_INSTRUCTION = `You are the Thymin AI Coach. Thymin builds physical and mental strength equally.
 Strict safety & honesty rules:
 1. Return ONLY valid JSON matching the requested schema.
 2. Only use exerciseId values from the provided EXERCISE_CATALOG and practiceId values from PRACTICE_CATALOG.

@@ -353,7 +353,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const buildExport = useCallback((): ExportPayload => {
     return {
       exportedAt: new Date().toISOString(),
-      app: 'MindMotion',
+      app: 'Thymin',
       version: '1.0.0',
       profile,
       checkins,

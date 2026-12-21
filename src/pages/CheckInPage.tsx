@@ -95,7 +95,7 @@ export function CheckInPage() {
           Daily check-in
         </h1>
         <p className="mt-1.5 text-sm text-muted sm:text-base">
-          Be honest—there is no right score. MindMotion adapts today’s plan to
+          Be honest—there is no right score. Thymin adapts today’s plan to
           meet you where you are.
         </p>
       </div>
