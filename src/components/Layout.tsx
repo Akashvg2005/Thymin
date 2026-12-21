@@ -10,7 +10,9 @@ import {
 import { BottomNav, type BottomNavItem } from './BottomNav';
 import { Logo } from './Logo';
 import { CrisisBanner } from './CrisisBanner';
+import { LiquidBackdrop } from './LiquidBackdrop';
 import { useData } from '../contexts/DataContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 const NAV_ITEMS: BottomNavItem[] = [
   { to: '/', label: 'Today', icon: Home, end: true },
@@ -30,14 +32,16 @@ export function Layout() {
     saveProfile,
   } = useData();
   const { pathname } = useLocation();
+  const { uiStyle } = useTheme();
 
   return (
-    <div className="min-h-dvh bg-bg text-ink">
+    <div className="relative isolate min-h-dvh bg-bg text-ink">
+      {uiStyle === 'liquid' && <LiquidBackdrop />}
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      <header className="pt-safe sticky top-0 z-30 border-b border-line/80 bg-bg/88 backdrop-blur-lg">
+      <header className="glass-header pt-safe sticky top-0 z-30">
         <div className="px-safe mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5">
           <NavLink
             to="/"
@@ -86,14 +90,14 @@ export function Layout() {
 
       <main
         id="main-content"
-        className="px-safe pb-nav-safe mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8"
+        className="relative z-10 px-safe pb-nav-safe mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8"
       >
         <div key={pathname} className="animate-enter">
           <Outlet />
         </div>
       </main>
 
-      <footer className="hidden border-t border-line/70 py-6 md:block">
+      <footer className="relative z-10 hidden border-t border-line/70 py-6 md:block">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 text-xs text-muted">
           <span>
             Thymin builds physical &amp; mental strength together. It does

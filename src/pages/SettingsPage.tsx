@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { Download, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
 import { GoogleIcon } from '../components/GoogleIcon';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
+import { UiStyleSwitcher } from '../components/UiStyleSwitcher';
 import { COUNTRIES } from '../data/helplines';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
+import { useTheme } from '../contexts/ThemeContext';
 import type {
   ActivityLevel,
   Equipment,
@@ -66,10 +68,12 @@ export function SettingsPage() {
     profile,
     saveProfile,
     updateThemeAndPersist,
+    updateUiStyleAndPersist,
     updateConsent,
     buildExport,
     deleteAccountAndData,
   } = useData();
+  const { uiStyle } = useTheme();
 
   const [firstName, setFirstName] = useState(profile?.firstName ?? '');
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>(
@@ -188,14 +192,31 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <section className="rounded-3xl border border-line bg-surface p-6">
-        <h2 className="font-display text-xl font-medium text-ink">
-          Color theme
-        </h2>
-        <p className="mt-1 text-xs text-muted">
-          All three themes meet WCAG AA contrast and follow your profile across devices.
-        </p>
-        <div className="mt-4">
+      <section className="glass-card space-y-5 rounded-3xl p-6">
+        <div>
+          <h2 className="font-display text-xl font-medium text-ink">
+            Appearance
+          </h2>
+          <p className="mt-1 text-xs text-muted">
+            Switch between Liquid Glass and Classic surfaces, plus your WCAG AA
+            color theme. Preferences follow your profile across devices.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
+            Interface style
+          </h3>
+          <UiStyleSwitcher
+            value={profile.uiStyle ?? uiStyle}
+            onChange={(style) => void updateUiStyleAndPersist(style)}
+          />
+        </div>
+
+        <div>
+          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
+            Color theme
+          </h3>
           <ThemeSwitcher
             value={profile.theme}
             onChange={(t) => void updateThemeAndPersist(t)}

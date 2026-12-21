@@ -14,6 +14,7 @@ import {
 import { EXERCISE_MAP, PRACTICE_MAP } from '../data/library';
 import { formatMinutesLabel, formatReadableDate, getLocalDateKey } from '../lib/date';
 import { useData } from '../contexts/DataContext';
+import { LiquidRing } from '../components/LiquidRing';
 import type { IntensityLevel, SessionMode } from '../types/domain';
 
 function greetingForNow() {
@@ -117,7 +118,7 @@ export function HomePage() {
       )}
 
       {!todayCheckIn ? (
-        <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+        <section className="glass-card rounded-3xl p-6 sm:p-8">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-soft px-3 py-1 text-xs font-semibold text-accent-text">
             Step 1 of today
           </p>
@@ -132,7 +133,7 @@ export function HomePage() {
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <Link
               to="/check-in"
-              className="tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90 sm:w-auto"
+              className="sheen tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90 sm:w-auto"
             >
               Start daily check-in
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -150,7 +151,7 @@ export function HomePage() {
         </section>
       ) : (
         activePlan && (
-          <section className="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+          <section className="glass-card rounded-3xl p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-soft px-3 py-1 text-xs font-semibold capitalize text-accent-text">
@@ -295,7 +296,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate('/session')}
-                className="tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90 sm:w-auto"
+                className="sheen tap-press inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent hover:opacity-90 sm:w-auto"
               >
                 {activePlan.plan.safetyFlag === 'crisis'
                   ? 'Open gentle breathing'
@@ -324,32 +325,33 @@ export function HomePage() {
       )}
 
       {todayCheckIn && (
-        <section className="grid grid-cols-3 gap-3">
-          <div className="rounded-2xl border border-line bg-surface p-4 text-center">
-            <div className="text-xs text-muted">Mood</div>
-            <div className="mt-1 font-display text-2xl font-medium text-ink">
-              {todayCheckIn.mood} / 5
+        <section
+          aria-label="Today’s check-in"
+          className="grid grid-cols-3 gap-3"
+        >
+          {(
+            [
+              ['Mood', todayCheckIn.mood],
+              ['Energy', todayCheckIn.energy],
+              ['Stress', todayCheckIn.stress],
+            ] as const
+          ).map(([label, value], idx) => (
+            <div
+              key={label}
+              className="glass-card animate-enter flex flex-col items-center gap-2 rounded-2xl p-4"
+              style={{ animationDelay: `${idx * 90}ms` }}
+            >
+              <LiquidRing value={value} max={5} label={label} size={64} />
+              <span className="text-xs font-medium text-muted">{label}</span>
             </div>
-          </div>
-          <div className="rounded-2xl border border-line bg-surface p-4 text-center">
-            <div className="text-xs text-muted">Energy</div>
-            <div className="mt-1 font-display text-2xl font-medium text-ink">
-              {todayCheckIn.energy} / 5
-            </div>
-          </div>
-          <div className="rounded-2xl border border-line bg-surface p-4 text-center">
-            <div className="text-xs text-muted">Stress</div>
-            <div className="mt-1 font-display text-2xl font-medium text-ink">
-              {todayCheckIn.stress} / 5
-            </div>
-          </div>
+          ))}
         </section>
       )}
 
       <section className="animate-enter-delay-1 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <Link
           to="/form-coach"
-          className="tap-press group col-span-2 rounded-3xl border border-line bg-surface p-4 transition hover:border-accent/60 sm:col-span-1 sm:p-5"
+          className="tap-press group col-span-2 glass-card rounded-3xl p-4 transition hover:-translate-y-0.5 sm:col-span-1 sm:p-5"
         >
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-soft text-accent-text">
             <Camera className="h-5 w-5" aria-hidden="true" />
@@ -364,7 +366,7 @@ export function HomePage() {
 
         <Link
           to="/mind"
-          className="tap-press group rounded-3xl border border-line bg-surface p-4 transition hover:border-accent/60 sm:p-5"
+          className="tap-press group glass-card rounded-3xl p-4 transition hover:-translate-y-0.5 sm:p-5"
         >
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-soft text-accent-text">
             <Sparkles className="h-5 w-5" aria-hidden="true" />
@@ -379,7 +381,7 @@ export function HomePage() {
 
         <Link
           to="/journal"
-          className="tap-press group rounded-3xl border border-line bg-surface p-4 transition hover:border-accent/60 sm:p-5"
+          className="tap-press group glass-card rounded-3xl p-4 transition hover:-translate-y-0.5 sm:p-5"
         >
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-soft text-accent-text">
             <BookOpen className="h-5 w-5" aria-hidden="true" />

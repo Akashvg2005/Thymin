@@ -1,5 +1,7 @@
 export type ThemeId = 'calm' | 'night' | 'ember';
 
+export type UiStyle = 'liquid' | 'classic';
+
 export type ActivityLevel = 'starting' | 'light' | 'moderate' | 'experienced';
 
 export type PhysicalGoal =
@@ -57,6 +59,7 @@ export interface UserProfile {
   sessionMinutes: number;
   countryCode: string;
   theme: ThemeId;
+  uiStyle?: UiStyle;
   consent: ConsentFlags;
   onboardingComplete: boolean;
   createdAt: string;

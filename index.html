@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="calm">
+<html lang="en" data-theme="calm" data-ui="liquid">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -34,6 +34,10 @@
             var colors = { calm: '#f3efe7', night: '#141d18', ember: '#2b1d17' };
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', colors[saved]);
+          }
+          var ui = localStorage.getItem('thymin_ui_style');
+          if (ui === 'liquid' || ui === 'classic') {
+            document.documentElement.setAttribute('data-ui', ui);
           }
         } catch (e) {}
       })();

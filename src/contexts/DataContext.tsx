@@ -20,6 +20,7 @@ import type {
   JournalEntry,
   SessionRecord,
   ThemeId,
+  UiStyle,
   UserProfile,
 } from '../types/domain';
 import { useAuth } from './AuthContext';
@@ -39,6 +40,7 @@ interface DataContextValue {
   supportBannerActive: boolean;
   saveProfile: (partial: Partial<UserProfile>) => Promise<UserProfile>;
   updateThemeAndPersist: (theme: ThemeId) => Promise<void>;
+  updateUiStyleAndPersist: (style: UiStyle) => Promise<void>;
   updateConsent: (patch: Partial<ConsentFlags>) => Promise<void>;
   submitCheckIn: (input: Omit<CheckIn, 'date' | 'timestamp'>) => Promise<{
     checkIn: CheckIn;
@@ -91,7 +93,7 @@ function createDefaultProfile(uid: string, email: string, theme: ThemeId): UserP
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const { user, deleteCurrentAuth } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, uiStyle, setUiStyle } = useTheme();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [checkins, setCheckins] = useState<CheckIn[]>([]);
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
@@ -127,6 +129,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (snapshot.profile?.theme) {
         setTheme(snapshot.profile.theme);
       }
+      if (snapshot.profile?.uiStyle) {
+        setUiStyle(snapshot.profile.uiStyle);
+      }
       setLoadingData(false);
     }
     load();
@@ -135,7 +140,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
     // Intentionally omit theme so switching theme doesn't reload everything
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, repo, setTheme]);
+  }, [user, repo, setTheme, setUiStyle]);
 
   const todayCheckIn = useMemo(
     () => checkins.find((c) => c.date === todayKey) ?? null,
@@ -177,6 +182,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       const base = profile ?? createDefaultProfile(user.uid, user.email, theme);
       const next: UserProfile = {
         ...base,
+        uiStyle: base.uiStyle ?? uiStyle,
         ...partial,
         consent: partial.consent ?? base.consent,
         updatedAt: new Date().toISOString(),
@@ -185,7 +191,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       await repo.saveProfile(next);
       return next;
     },
-    [user, profile, theme, repo],
+    [user, profile, theme, uiStyle, repo],
   );
 
   const updateThemeAndPersist = useCallback(
@@ -196,6 +202,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
     },
     [setTheme, user, profile, saveProfile],
+  );
+
+  const updateUiStyleAndPersist = useCallback(
+    async (nextStyle: UiStyle) => {
+      setUiStyle(nextStyle);
+      if (user && profile) {
+        await saveProfile({ uiStyle: nextStyle });
+      }
+    },
+    [setUiStyle, user, profile, saveProfile],
   );
 
   const updateConsent = useCallback(
@@ -389,6 +405,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         supportBannerActive,
         saveProfile,
         updateThemeAndPersist,
+        updateUiStyleAndPersist,
         updateConsent,
         submitCheckIn,
         regeneratePlan,
