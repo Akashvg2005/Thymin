@@ -107,6 +107,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
     async function load() {
       if (!user) {
         setProfile(null);
@@ -126,6 +128,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setCheckins(snapshot.checkins);
       setSessions(snapshot.sessions);
       setJournal(snapshot.journal);
+      if (snapshot.activePlan?.date === todayKey) {
+        setActivePlan(snapshot.activePlan);
+      }
       if (snapshot.profile?.theme) {
         setTheme(snapshot.profile.theme);
       }
@@ -133,14 +138,30 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setUiStyle(snapshot.profile.uiStyle);
       }
       setLoadingData(false);
+
+      // Keep UI synced in real time across phone & desktop via Firebase RTDB
+      unsubscribe = repo.subscribe(user.uid, (live) => {
+        if (live.profile) {
+          setProfile(live.profile);
+          if (live.profile.theme) setTheme(live.profile.theme);
+          if (live.profile.uiStyle) setUiStyle(live.profile.uiStyle);
+        }
+        setCheckins(live.checkins);
+        setSessions(live.sessions);
+        setJournal(live.journal);
+        if (live.activePlan?.date === todayKey) {
+          setActivePlan(live.activePlan);
+        }
+      });
     }
     load();
     return () => {
       cancelled = true;
+      unsubscribe?.();
     };
-    // Intentionally omit theme so switching theme doesn't reload everything
+    // Intentionally omit theme/uiStyle so switching appearance doesn't reload everything
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, repo, setTheme, setUiStyle]);
+  }, [user, repo, setTheme, setUiStyle, todayKey]);
 
   const todayCheckIn = useMemo(
     () => checkins.find((c) => c.date === todayKey) ?? null,
@@ -261,6 +282,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
 
       setActivePlan(plan);
+      await repo.saveActivePlan(user.uid, plan);
       const crisisDetected = plan.plan.safetyFlag === 'crisis';
       if (crisisDetected) {
         setCrisisOpen(true);
@@ -288,9 +310,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
         options,
       );
       setActivePlan(plan);
+      if (user) {
+        await repo.saveActivePlan(user.uid, plan);
+      }
       return plan;
     },
-    [profile, todayCheckIn, todayKey, checkins, sessions],
+    [user, profile, todayCheckIn, todayKey, checkins, sessions, repo],
   );
 
   const logSession = useCallback(

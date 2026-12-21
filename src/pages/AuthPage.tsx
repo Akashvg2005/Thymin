@@ -466,7 +466,7 @@ export function AuthPage() {
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent-text" aria-hidden="true" />
               <span>
                 {isFirebase
-                  ? 'Secured by Firebase Auth & per-user Cloud Firestore rules.'
+                  ? 'Secured by Firebase Auth & per-user Realtime Database rules.'
                   : 'Local preview mode — data stays privately on this device.'}
               </span>
             </div>

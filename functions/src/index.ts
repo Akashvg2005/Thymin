@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getDatabase } from 'firebase-admin/database';
 import { defineSecret } from 'firebase-functions/params';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import {
@@ -16,7 +16,7 @@ const geminiApiKey = defineSecret('GEMINI_API_KEY');
  * Generates an adapted Thymin plan via Gemini.
  * - API key stays strictly server-side in Secret Manager.
  * - Never writes journal or note text into coachLogs.
- * - Sets expiresAt to +90 days for Firestore TTL auto-deletion.
+ * - Stores anonymized logs in Firebase Realtime Database with expiresAt (+90 days).
  */
 export const generateCoachPlan = onCall(
   {
@@ -46,11 +46,11 @@ export const generateCoachPlan = onCall(
       result = { ...buildServerFallbackPlan(data), source: 'rule-engine' as const };
     }
 
-    // Privacy-first anonymized coach log (NO journal/note text stored)
+    // Privacy-first anonymized coach log in RTDB (NO journal/note text stored)
     const now = new Date();
     const expires = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
     try {
-      await getFirestore().collection('coachLogs').add({
+      await getDatabase().ref('coachLogs').push({
         uid: request.auth.uid,
         source: result.source,
         level: result.plan.level,
@@ -60,8 +60,8 @@ export const generateCoachPlan = onCall(
         moodScore: data.today.mood,
         energyScore: data.today.energy,
         stressScore: data.today.stress,
-        createdAt: Timestamp.fromDate(now),
-        expiresAt: Timestamp.fromDate(expires),
+        createdAt: now.toISOString(),
+        expiresAt: expires.toISOString(),
       });
     } catch {
       // Never block user session on telemetry logging failure

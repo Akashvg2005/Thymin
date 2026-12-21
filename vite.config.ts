@@ -12,6 +12,7 @@ export default defineConfig({
           firebase: [
             'firebase/app',
             'firebase/auth',
+            'firebase/database',
             'firebase/firestore',
             'firebase/functions',
           ],
